@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark-5aee6064.svg" />
-    <img alt="CRT whoami card for Roshan Immanuel, creative web developer in India. Interactive web experiences, games and AI projects." src="assets/whoami-light-68560183.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark-78d72a1d.svg" />
+    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of him and no photo background. Creative web developer in India." src="assets/whoami-light-f83858e0.svg" width="100%" />
   </picture>
 </p>
 
@@ -11,8 +11,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark-59d9cb7e.svg" />
-    <img alt="Spinning ASCII trefoil knot coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/terminal-light-e4edf65f.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark-73a4c768.svg" />
+    <img alt="Spinning ASCII heart coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/terminal-light-044bcbbe.svg" width="100%" />
   </picture>
 </p>
 

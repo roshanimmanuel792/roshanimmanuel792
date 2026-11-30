@@ -4,9 +4,11 @@
  *
  * GitHub renders README images through Camo, strips scripts, and will not
  * fetch anything from inside an SVG. These cards are self-contained: system
- * monospace, inline CSS, no external URLs. The trefoil is drawn once per
+ * monospace, inline CSS, no external URLs. The heart is drawn once per
  * frame and stepped with @keyframes (negative delays, so the loop is already
  * turning when the image loads). prefers-reduced-motion holds the hero frame.
+ * The whoami portrait is a baked pixel cutout (scripts/portrait.json): Roshan
+ * only, no backdrop.
  *
  *   GITHUB_TOKEN=... node scripts/generate.mjs
  *
@@ -15,6 +17,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -106,23 +109,20 @@ const FONT =
   '"DejaVu Sans Mono","JetBrains Mono","Cascadia Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace';
 const FONT_ATTR = FONT.replaceAll('"', "&quot;");
 
-const KNOT = {
+const SHAPE = {
   cols: 64,
-  rows: 32,
+  rows: 36,
   frames: 20,
   duration: 8,
-  R: 1.7,
-  r: 0.55,
-  tube: 0.22,
-  zScale: 1.35,
-  samplesU: 440,
-  samplesV: 36,
-  elev: 1.05,
-  angle0: 0.55,
-  cam: 5.4,
-  focal: 31,
+  elev: 0.04,
+  angle0: 0,
+  sway: 0.9,
+  cam: 4.6,
+  focal: 46,
   aspect: 0.55,
 };
+
+const PORTRAIT = JSON.parse(readFileSync(new URL("./portrait.json", import.meta.url), "utf8"));
 
 const LEVEL_NAME = {
   NONE: 0,
@@ -140,7 +140,6 @@ const add = (a, b) => a.map((v, i) => v + b[i]);
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const mul = (a, s) => a.map((v) => v * s);
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a) => {
   const l = Math.hypot(...a) || 1;
   return mul(a, 1 / l);
@@ -172,41 +171,44 @@ function stamp(date) {
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-function knotPoint(t) {
-  const { R, r, zScale } = KNOT;
-  return [
-    (R + r * Math.cos(3 * t)) * Math.cos(2 * t),
-    (R + r * Math.cos(3 * t)) * Math.sin(2 * t),
-    r * Math.sin(3 * t) * zScale,
-  ];
+/** 2D heart (x²+y²−1)³ − x²y³, pushed out into a rounded 3D volume. */
+function heart2d(x, y) {
+  const a = x * x + y * y - 1;
+  return a * a * a - x * x * y * y * y;
 }
 
-/** Tube around a (2,3) torus knot. Parallel transport keeps the frame from flipping. */
 function buildMesh(levels) {
-  const { samplesU: n, samplesV: vN, tube } = KNOT;
-  const centers = [];
-  const normals = [];
-  const binormals = [];
-  let N = [0, 0, 1];
-  for (let i = 0; i <= n; i++) {
-    const t = (i / n) * Math.PI * 2;
-    const p = knotPoint(t);
-    const T = norm(sub(knotPoint(t + 0.001), knotPoint(t - 0.001)));
-    let nr = sub(N, mul(T, dot(N, T)));
-    if (Math.hypot(...nr) < 1e-6) nr = sub([0, 1, 0], mul(T, T[1]));
-    N = norm(nr);
-    centers.push(p);
-    normals.push([...N]);
-    binormals.push(cross(T, N));
+  const nx = 96;
+  const ny = 80;
+  const zScale = 0.42;
+  let hmin = 0;
+  const samples = [];
+  for (let iy = 0; iy < ny; iy++) {
+    const y = 1.35 - (iy / (ny - 1)) * 2.7;
+    for (let ix = 0; ix < nx; ix++) {
+      const x = -1.55 + (ix / (nx - 1)) * 3.1;
+      const h = heart2d(x, y);
+      if (h < 0) {
+        if (h < hmin) hmin = h;
+        samples.push({ x, y, h, iy });
+      }
+    }
   }
   const pts = [];
-  for (let i = 0; i < n; i++) {
-    const li = Math.min(levels.length - 1, Math.floor((i / n) * levels.length));
+  const e = 1e-3;
+  for (const s of samples) {
+    const { x, y, h, iy } = s;
+    const depth = zScale * Math.sqrt(h / hmin);
+    const li = Math.min(levels.length - 1, Math.floor((iy / ny) * levels.length));
     const level = levels[li] ?? 0;
-    for (let v = 0; v < vN; v++) {
-      const a = (v / vN) * Math.PI * 2;
-      const nrm = norm(add(mul(normals[i], Math.cos(a)), mul(binormals[i], Math.sin(a))));
-      pts.push({ p: add(centers[i], mul(nrm, tube)), n: nrm, level });
+    const gx = (heart2d(x + e, y) - h) / e;
+    const gy = (heart2d(x, y + e) - h) / e;
+    for (const sign of [1, -1]) {
+      const p = [x, y, sign * depth];
+      const gz = (-2 * hmin * sign * depth) / (zScale * zScale);
+      let n = norm([gx, gy, gz]);
+      if (dot(n, [0, 0, sign]) < 0) n = mul(n, -1);
+      pts.push({ p, n, level });
     }
   }
   return pts;
@@ -233,7 +235,7 @@ function closeGaps(grid) {
             if (c) ns.push(c);
           }
         }
-        if (ns.length >= 4) {
+        if (ns.length >= 6) {
           ns.sort((a, b) => a.z - b.z);
           next[y][x] = { ...ns[0] };
         }
@@ -245,7 +247,7 @@ function closeGaps(grid) {
 }
 
 function projectFrame(mesh, angle, cols, rows, focal) {
-  const { elev, cam, aspect } = KNOT;
+  const { elev, cam, aspect } = SHAPE;
   const grid = emptyGrid(cols, rows);
   let oob = 0;
   let hit = 0;
@@ -277,25 +279,34 @@ function projectFrames(levels) {
   const mesh = buildMesh(levels);
   const frames = [];
   let worst = 0;
-  for (let i = 0; i < KNOT.frames; i++) {
-    const angle = KNOT.angle0 + (i / KNOT.frames) * Math.PI * 2;
-    const frame = projectFrame(mesh, angle, KNOT.cols, KNOT.rows, KNOT.focal);
+  for (let i = 0; i < SHAPE.frames; i++) {
+    const angle = SHAPE.angle0 + Math.sin((i / SHAPE.frames) * Math.PI * 2) * SHAPE.sway;
+    const frame = projectFrame(mesh, angle, SHAPE.cols, SHAPE.rows, SHAPE.focal);
     worst = Math.max(worst, frame.oob);
     frames.push(frame.grid);
   }
   if (worst > mesh.length * 0.02) {
-    console.warn(`trefoil clipped ${worst} samples; reduce KNOT.focal if the PNG shows a cut-off edge`);
+    console.warn(`heart clipped ${worst} samples; reduce SHAPE.focal if the PNG shows a cut-off edge`);
   }
   return frames;
 }
 
-function projectEmblem(levels) {
-  const mesh = buildMesh(levels.length ? levels : [1]);
-  const cols = 40;
-  const rows = 24;
-  const frame = projectFrame(mesh, KNOT.angle0, cols, rows, 17);
-  if (frame.oob) console.warn(`emblem clipped ${frame.oob} samples`);
-  return frame.grid;
+function portraitRects(x, y, cell) {
+  const { w, h, palette, idx } = PORTRAIT;
+  let out = "";
+  for (let row = 0; row < h; row++) {
+    let c = 0;
+    while (c < w) {
+      const color = idx[row * w + c];
+      let n = 1;
+      while (c + n < w && idx[row * w + c + n] === color) n++;
+      if (color >= 0) {
+        out += `<rect x="${(x + c * cell).toFixed(1)}" y="${(y + row * cell).toFixed(1)}" width="${(n * cell).toFixed(1)}" height="${cell}" fill="${palette[color]}"/>`;
+      }
+      c += n;
+    }
+  }
+  return out;
 }
 
 function clipMsg(msg, room) {
@@ -364,7 +375,7 @@ function cardOpen({ w, h, theme, uid, title, desc, aside, spin }) {
   const screen = { x: 14, y: 50, w: w - 28, h: h - 50 - 50 };
   const css = [
     `text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}`,
-    spin ? spinCSS(KNOT.frames, KNOT.duration) : "",
+    spin ? spinCSS(SHAPE.frames, SHAPE.duration) : "",
     `.blink{animation:blink 1.1s steps(1,end) infinite}`,
     `@keyframes blink{50%{opacity:0}}`,
     `.sheen{animation:sweep 9s linear infinite}`,
@@ -487,10 +498,10 @@ function langAlias(name) {
   return map[name] || name.slice(0, 6);
 }
 
-function whoamiSvg(data, theme, emblem) {
+function whoamiSvg(data, theme) {
   const fs = 16;
   const lineH = 22;
-  const efs = 12;
+  const cell = 7;
   const rows = [];
   const uv = theme.ultraviolet;
   const ink = theme.ink;
@@ -533,12 +544,13 @@ function whoamiSvg(data, theme, emblem) {
 
   const longest = Math.max(...rows.map((r) => r.reduce((s, p) => s + p.text.length, 0)));
   const slot = fs * 0.64;
-  const emblemW = emblem[0].length * efs * 0.64;
+  const portraitW = PORTRAIT.w * cell;
+  const portraitH = PORTRAIT.h * cell;
   const infoW = longest * slot;
-  const gap = 32;
-  const inner = 36 + emblemW + gap + infoW + 36;
+  const gap = 36;
+  const inner = 36 + portraitW + gap + infoW + 36;
   const W = Math.max(1000, Math.ceil(inner));
-  const bodyH = Math.max(emblem.length * efs, rows.length * lineH);
+  const bodyH = Math.max(portraitH, rows.length * lineH);
   const extra = 52;
   const screenH = 28 + bodyH + extra;
   const H = 50 + screenH + 50;
@@ -549,27 +561,20 @@ function whoamiSvg(data, theme, emblem) {
     theme,
     uid,
     title: "whoami",
-    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Interactive web experiences, games and AI projects.`,
+    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Pixel portrait, no backdrop. Interactive web experiences, games and AI projects.`,
     aside: `${PROFILE.login}@india`,
     spin: false,
   });
   const { screen } = opened;
-  const blockW = emblemW + gap + infoW;
+  const blockW = portraitW + gap + infoW;
   const left = screen.x + Math.max(24, (screen.w - blockW) / 2);
-  const infoX = left + emblemW + gap;
-  const top = screen.y + 26;
-  const emblemH = emblem.length * efs;
+  const infoX = left + portraitW + gap;
+  const top = screen.y + 22;
   const infoH = rows.length * lineH;
-  const emblemY = top + Math.max(0, (infoH - emblemH) / 2) + efs;
+  const portraitY = top + Math.max(0, (infoH - portraitH) / 2);
   const infoTop = top + fs;
 
-  let body = gridTexts(emblem, {
-    x: left.toFixed(1),
-    y: emblemY.toFixed(1),
-    fs: efs,
-    palette: theme.legend,
-    invert: theme.invertShade,
-  });
+  let body = portraitRects(left, portraitY, cell);
   rows.forEach((parts, i) => {
     body += partsText(parts, infoX.toFixed(1), (infoTop + i * lineH).toFixed(1), fs);
   });
@@ -617,8 +622,8 @@ function whoamiSvg(data, theme, emblem) {
 
 function terminalSvg(data, theme, frames) {
   const fs = 13;
-  const shapeBudgetW = KNOT.cols * fs * 0.64;
-  const shapeH = KNOT.rows * fs;
+  const shapeBudgetW = SHAPE.cols * fs * 0.64;
+  const shapeH = SHAPE.rows * fs;
   const logFs = 14;
   const logLine = 21;
   const logCols = 38;
@@ -636,8 +641,8 @@ function terminalSvg(data, theme, frames) {
     h: H,
     theme,
     uid,
-    title: "trefoil  ·  contribution year",
-    desc: `A spinning trefoil knot. Colour is the strongest GitHub contribution level of each week in the last year. Recent commits sit beside it.`,
+    title: "heart  ·  contribution year",
+    desc: `A spinning heart. Colour is the strongest GitHub contribution level of each week in the last year. Recent commits sit beside it.`,
     aside: "git log --oneline",
     spin: true,
   });
@@ -716,7 +721,7 @@ function terminalSvg(data, theme, frames) {
   const bar = powerline(
     theme,
     [
-      { text: "trefoil" },
+      { text: "heart" },
       { text: `${group(data.commits)} commits` },
       { text: `${data.repos} repos` },
       { text: `${data.stars} stars` },
@@ -740,7 +745,7 @@ function readme(names) {
   return `<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/${names["whoami-dark"]}" />
-    <img alt="CRT whoami card for Roshan Immanuel, creative web developer in India. Interactive web experiences, games and AI projects." src="assets/${names["whoami-light"]}" width="100%" />
+    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of him and no photo background. Creative web developer in India." src="assets/${names["whoami-light"]}" width="100%" />
   </picture>
 </p>
 
@@ -751,7 +756,7 @@ function readme(names) {
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/${names["terminal-dark"]}" />
-    <img alt="Spinning ASCII trefoil knot coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/${names["terminal-light"]}" width="100%" />
+    <img alt="Spinning ASCII heart coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/${names["terminal-light"]}" width="100%" />
   </picture>
 </p>
 
@@ -923,10 +928,9 @@ async function main() {
     `commits ${data.commits}  repos ${data.repos}  stars ${data.stars}  year ${data.yearContrib}  week levels ${data.hist.join("/")}`,
   );
   const frames = projectFrames(data.levels.length ? data.levels : [1]);
-  const emblem = projectEmblem(data.levels);
   const svgs = {};
   for (const theme of [THEMES.dark, THEMES.light]) {
-    const who = whoamiSvg(data, theme, emblem);
+    const who = whoamiSvg(data, theme);
     const term = terminalSvg(data, theme, frames);
     console.log(`${theme.id} whoami ${who.w}x${who.h} cols ${who.longest}  terminal ${term.w}x${term.h}`);
     svgs[`whoami-${theme.id}`] = who.svg;
@@ -936,7 +940,7 @@ async function main() {
     const dir = process.env.PHOSPHOR_STILLS;
     await mkdir(dir, { recursive: true });
     for (const index of [0, 5, 10, 15]) {
-      const ordered = frames.map(() => emptyGrid(KNOT.cols, KNOT.rows));
+      const ordered = frames.map(() => emptyGrid(SHAPE.cols, SHAPE.rows));
       ordered[0] = frames[index];
       const term = terminalSvg(data, THEMES.dark, ordered);
       await writeFile(path.join(dir, `still-${index}.svg`), term.svg);
