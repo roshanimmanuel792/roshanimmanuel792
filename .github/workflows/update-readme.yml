@@ -1,0 +1,57 @@
+# Redraws the CRT whoami card and the trefoil terminal from live GitHub data.
+#
+# Push access: this job commits assets/ and README.md. If the push is rejected,
+# open Settings → Actions → General → Workflow permissions and choose
+# "Read and write permissions". The workflow's own `permissions: contents: write`
+# is not enough when the repository setting forces a read-only token.
+#
+# Schedules: GitHub disables scheduled workflows after 60 days with no commit
+# on the default branch. A push, or a manual run from the Actions tab
+# (workflow_dispatch), turns them back on. The daily run can also be delayed
+# when Actions is busy; the cron is a target, not a clock.
+
+name: Update profile README
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme
+  cancel-in-progress: true
+
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Regenerate phosphor cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USER: roshanimmanuel792
+        run: node scripts/generate.mjs
+
+      - name: Commit and push when the drawing changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          if git diff --cached --quiet; then
+            echo "No visual change."
+            exit 0
+          fi
+          git commit -m "chore: redraw phosphor profile cards"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
