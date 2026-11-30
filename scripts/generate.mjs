@@ -501,7 +501,7 @@ function langAlias(name) {
 function whoamiSvg(data, theme) {
   const fs = 16;
   const lineH = 22;
-  const cell = 7;
+  const cell = 6;
   const rows = [];
   const uv = theme.ultraviolet;
   const ink = theme.ink;
@@ -561,7 +561,7 @@ function whoamiSvg(data, theme) {
     theme,
     uid,
     title: "whoami",
-    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Pixel portrait, no backdrop. Interactive web experiences, games and AI projects.`,
+    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Pixel portrait of his face, no backdrop. Interactive web experiences, games and AI projects.`,
     aside: `${PROFILE.login}@india`,
     spin: false,
   });
@@ -745,7 +745,7 @@ function readme(names) {
   return `<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/${names["whoami-dark"]}" />
-    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of him and no photo background. Creative web developer in India." src="assets/${names["whoami-light"]}" width="100%" />
+    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative web developer in India." src="assets/${names["whoami-light"]}" width="100%" />
   </picture>
 </p>
 
