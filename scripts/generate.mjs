@@ -501,7 +501,7 @@ function langAlias(name) {
 function whoamiSvg(data, theme) {
   const fs = 16;
   const lineH = 22;
-  const cell = 6;
+  const cell = 5;
   const rows = [];
   const uv = theme.ultraviolet;
   const ink = theme.ink;

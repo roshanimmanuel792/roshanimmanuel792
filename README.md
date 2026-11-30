@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark-927e0ad0.svg" />
-    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative web developer in India." src="assets/whoami-light-f6570a6d.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark-3caa7389.svg" />
+    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative web developer in India." src="assets/whoami-light-e81f5ee8.svg" width="100%" />
   </picture>
 </p>
 
@@ -11,8 +11,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark-c827fed1.svg" />
-    <img alt="Spinning ASCII heart coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/terminal-light-6c2b948f.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark-877c5e7d.svg" />
+    <img alt="Spinning ASCII heart coloured by Roshan Immanuel's GitHub contribution levels, beside a git log of recent commits." src="assets/terminal-light-713bbea5.svg" width="100%" />
   </picture>
 </p>
 
