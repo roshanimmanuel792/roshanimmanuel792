@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 /**
  * Developer RPG character sheet, drawn as a self-contained SVG.
  *
@@ -91,8 +93,33 @@ const PALETTES = {
   },
 };
 
+const PORTRAIT = JSON.parse(readFileSync(new URL("./rpg-portrait.json", import.meta.url), "utf8"));
+
+function inkPortrait(x, y, cell, theme) {
+  const shade = { 1: theme.dim, 2: theme.muted, 3: theme.ink };
+  const runs = { 1: "", 2: "", 3: "" };
+  PORTRAIT.levels.forEach((row, r) => {
+    let c = 0;
+    while (c < row.length) {
+      const lvl = Number(row[c]);
+      if (!lvl) {
+        c++;
+        continue;
+      }
+      let n = 1;
+      while (c + n < row.length && row[c + n] === row[c]) n++;
+      runs[lvl] += `M${(x + c * cell).toFixed(1)} ${(y + r * cell).toFixed(1)}h${(n * cell).toFixed(1)}v${cell}h${(-n * cell).toFixed(1)}z`;
+      c += n;
+    }
+  });
+  return [1, 2, 3]
+    .filter((lvl) => runs[lvl])
+    .map((lvl) => `<path d="${runs[lvl]}" fill="${shade[lvl]}" shape-rendering="crispEdges"/>`)
+    .join("");
+}
+
 export function rpgSvg({ data, theme, kit }) {
-  const { PROFILE, PORTRAIT, cardOpen, cardClose, powerline, portraitRects, esc, FONT_ATTR, group, langAlias } = kit;
+  const { PROFILE, cardOpen, cardClose, powerline, esc, FONT_ATTR, group, langAlias } = kit;
   const P = PALETTES[theme.id];
   const [barXp, barSp, barHp] = [theme.lamp[0], theme.lamp[1], theme.lamp[2]];
 
@@ -114,9 +141,7 @@ export function rpgSvg({ data, theme, kit }) {
   const W = 1000;
   const H = 660;
   const uid = `rpg-${theme.id}`;
-  const cellPx = 5;
-  const portraitW = PORTRAIT.w * cellPx;
-  const portraitH = PORTRAIT.h * cellPx;
+  const cellPx = 3;
 
   const css = [
     `.bar{transform-box:fill-box;transform-origin:0 50%;animation:fill 1.8s cubic-bezier(.2,.8,.2,1) both}`,
@@ -237,7 +262,7 @@ export function rpgSvg({ data, theme, kit }) {
   for (const [sx, sy, d] of stars) {
     body += `<rect class="tw" style="animation-delay:${d}s" x="${ox + sx}" y="${fy + sy}" width="3" height="3" fill="${P.star}" opacity="0.2"/>`;
   }
-  body += `<g class="bob">${portraitRects(ox + 10, fy + 12, cellPx)}</g>`;
+  body += `<g class="bob">${inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme)}</g>`;
 
   const hx = ox - 6;
   const hy = fy + fh - 66;
@@ -340,7 +365,7 @@ export function rpgSvg({ data, theme, kit }) {
   const second = data.languages[1];
   const pct = (l) => (l ? `${Math.round((100 * l.bytes) / totalBytes)}% of code` : "");
   const gear = [
-    ["Weapon", "Cursor IDE", "Lv.MAX"],
+    ["Weapon", "Agentic Systems", "Lv.MAX"],
     ["Off-hand", "GitHub Actions", "auto-run"],
     ["Armor", `${top ? top.name : "Vanilla"} Plate`, pct(top)],
     ["Boots", second ? `${second.name} Sprinters` : "Boots of Vercel", pct(second)],
