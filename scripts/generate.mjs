@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { rpgSvg } from "./rpg.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USER = process.env.GITHUB_USER || "roshanimmanuel792";
@@ -371,11 +372,12 @@ function spinCSS(frames, dur) {
   return css;
 }
 
-function cardOpen({ w, h, theme, uid, title, desc, aside, spin }) {
+function cardOpen({ w, h, theme, uid, title, desc, aside, spin, extraCss = "", extraDefs = "" }) {
   const screen = { x: 14, y: 50, w: w - 28, h: h - 50 - 50 };
   const css = [
     `text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}`,
     spin ? spinCSS(SHAPE.frames, SHAPE.duration) : "",
+    extraCss,
     `.blink{animation:blink 1.1s steps(1,end) infinite}`,
     `@keyframes blink{50%{opacity:0}}`,
     `.sheen{animation:sweep 9s linear infinite}`,
@@ -415,6 +417,7 @@ function cardOpen({ w, h, theme, uid, title, desc, aside, spin }) {
     <rect width="3" height="1" fill="${theme.id === "dark" ? "#000" : theme.ink}" opacity="${theme.scanOpacity}"/>
   </pattern>
   ${grain}
+  ${extraDefs}
   <clipPath id="${uid}-clip"><rect x="${screen.x}" y="${screen.y}" width="${screen.w}" height="${screen.h}" rx="10"/></clipPath>
   <style><![CDATA[${css}]]></style>
 </defs>
@@ -791,6 +794,10 @@ async function gh(url, token, options = {}) {
 async function fetchData(token) {
   const query = `query ($login: String!) {
     user(login: $login) {
+      createdAt
+      followers { totalCount }
+      pullRequests { totalCount }
+      issues { totalCount }
       repositories(privacy: PUBLIC, ownerAffiliations: OWNER) { totalCount }
       owned: repositories(first: 100, privacy: PUBLIC, isFork: false, ownerAffiliations: OWNER) {
         nodes {
@@ -802,6 +809,7 @@ async function fetchData(token) {
       }
       contributionsCollection {
         totalCommitContributions
+        totalPullRequestReviewContributions
         contributionCalendar {
           totalContributions
           weeks { contributionDays { date contributionCount contributionLevel } }
@@ -874,7 +882,28 @@ async function fetchData(token) {
   const hist = [0, 0, 0, 0, 0];
   for (const level of levels) hist[level]++;
 
+  let streakBest = 0;
+  let run = 0;
+  for (const d of days) {
+    run = d.contributionCount > 0 ? run + 1 : 0;
+    streakBest = Math.max(streakBest, run);
+  }
+  let streakNow = 0;
+  for (let i = days.length - 1; i >= 0; i--) {
+    if (days[i].contributionCount > 0) streakNow++;
+    else if (i === days.length - 1) continue;
+    else break;
+  }
+
   return {
+    createdAt: user.createdAt,
+    followers: user.followers.totalCount,
+    prs: user.pullRequests.totalCount,
+    issues: user.issues.totalCount,
+    reviews: user.contributionsCollection.totalPullRequestReviewContributions,
+    activeDays: active,
+    streakBest,
+    streakNow,
     commits,
     repos: user.repositories.totalCount,
     stars,
@@ -913,7 +942,7 @@ async function writeAssets(svgs) {
     console.log(`${filename}  ${(svg.length / 1024).toFixed(1)} KB`);
   }
   for (const file of await readdir(dir)) {
-    if (/^(whoami|terminal)-(dark|light)-[0-9a-f]{8}\.svg$/.test(file) && !keep.has(file)) {
+    if (/^(whoami|terminal|rpg)-(dark|light)-[0-9a-f]{8}\.svg$/.test(file) && !keep.has(file)) {
       await unlink(path.join(dir, file));
     }
   }
@@ -935,6 +964,13 @@ async function main() {
     console.log(`${theme.id} whoami ${who.w}x${who.h} cols ${who.longest}  terminal ${term.w}x${term.h}`);
     svgs[`whoami-${theme.id}`] = who.svg;
     svgs[`terminal-${theme.id}`] = term.svg;
+    const rpg = rpgSvg({
+      data,
+      theme,
+      kit: { PROFILE, PORTRAIT, cardOpen, cardClose, powerline, portraitRects, esc, FONT_ATTR, group, langAlias },
+    });
+    console.log(`${theme.id} rpg ${rpg.w}x${rpg.h}  level ${rpg.level}`);
+    svgs[`rpg-${theme.id}`] = rpg.svg;
   }
   if (process.env.PHOSPHOR_STILLS) {
     const dir = process.env.PHOSPHOR_STILLS;
@@ -947,8 +983,12 @@ async function main() {
     }
   }
   const names = await writeAssets(svgs);
-  await writeFile(path.join(ROOT, "README.md"), readme(names));
-  console.log("README.md updated");
+  if (process.env.SKIP_README) {
+    console.log("README.md left alone");
+  } else {
+    await writeFile(path.join(ROOT, "README.md"), readme(names));
+    console.log("README.md updated");
+  }
 }
 
 main().catch((error) => {
