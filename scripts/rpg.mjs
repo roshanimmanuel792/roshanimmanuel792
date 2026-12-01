@@ -286,11 +286,10 @@ export function rpgSvg({ data, theme: base, kit }) {
   for (const [sx, sy, d] of stars) {
     body += `<rect class="tw" style="animation-delay:${d}s" x="${ox + sx}" y="${fy + sy}" width="3" height="3" fill="${P.star}" opacity="0.2"/>`;
   }
-  const portrait =
+  body +=
     base.id === "dark"
-      ? `<image x="${ox + 12}" y="${fy + 12}" width="${leftW - 24}" height="${fh - 24}" preserveAspectRatio="xMidYMin meet" href="${PHOTO_DARK}"/>`
-      : inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme);
-  body += `<g class="bob">${portrait}</g>`;
+      ? `<image x="${ox + 7}" y="${fy + 7}" width="${leftW - 14}" height="${fh - 14}" preserveAspectRatio="xMidYMin meet" href="${PHOTO_DARK}"/>`
+      : `<g class="bob">${inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme)}</g>`;
 
   const hx = ox - 6;
   const hy = fy + fh - 66;
