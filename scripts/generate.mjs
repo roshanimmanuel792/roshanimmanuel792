@@ -922,7 +922,9 @@ async function fetchData(token) {
 
 function assertSafe(name, svg) {
   if (svg.length > 700_000) throw new Error(`${name} is ${svg.length} bytes (limit 700000)`);
-  if (/<script|foreignObject|<image\b|<use\b/i.test(svg)) throw new Error(`${name} has a disallowed element`);
+  const inlineImage = /<image [^>]*href="data:image\/jpeg;base64,[A-Za-z0-9+/=]+"[^>]*\/>/g;
+  const bare = svg.replace(inlineImage, "");
+  if (/<script|foreignObject|<image\b|<use\b/i.test(bare)) throw new Error(`${name} has a disallowed element`);
   if (/https?:\/\/(?!www\.w3\.org)/i.test(svg)) throw new Error(`${name} has an external URL`);
   if (!svg.includes("</svg>")) throw new Error(`${name} is not closed`);
 }

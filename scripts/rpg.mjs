@@ -54,7 +54,7 @@ const ICONS = {
 
 const PALETTES = {
   dark: {
-    panel: "#0B0B0B",
+    panel: "#000000",
     edge: "#F2F2F2",
     edgeDim: "#474747",
     tabText: "#0B0B0B",
@@ -63,8 +63,8 @@ const PALETTES = {
     muted: "#9A9A9A",
     red: "#FFFFFF",
     class: "#FFFFFF",
-    frameTop: "#1A1A1A",
-    frameBottom: "#050505",
+    frameTop: "#000000",
+    frameBottom: "#000000",
     glow: "#FFFFFF",
     glowOpacity: 0.12,
     track: "#070707",
@@ -94,6 +94,7 @@ const PALETTES = {
 };
 
 const PORTRAIT = JSON.parse(readFileSync(new URL("./rpg-portrait.json", import.meta.url), "utf8"));
+const PHOTO_DARK = `data:image/jpeg;base64,${readFileSync(new URL("./rpg-portrait-dark.jpg", import.meta.url)).toString("base64")}`;
 
 function inkPortrait(x, y, cell, theme) {
   const shade = { 1: theme.dim, 2: theme.muted, 3: theme.ink };
@@ -285,7 +286,11 @@ export function rpgSvg({ data, theme: base, kit }) {
   for (const [sx, sy, d] of stars) {
     body += `<rect class="tw" style="animation-delay:${d}s" x="${ox + sx}" y="${fy + sy}" width="3" height="3" fill="${P.star}" opacity="0.2"/>`;
   }
-  body += `<g class="bob">${inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme)}</g>`;
+  const portrait =
+    base.id === "dark"
+      ? `<image x="${ox + 12}" y="${fy + 12}" width="${leftW - 24}" height="${fh - 24}" preserveAspectRatio="xMidYMin meet" href="${PHOTO_DARK}"/>`
+      : inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme);
+  body += `<g class="bob">${portrait}</g>`;
 
   const hx = ox - 6;
   const hy = fy + fh - 66;
