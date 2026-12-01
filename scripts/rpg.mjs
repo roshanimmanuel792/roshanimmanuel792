@@ -54,22 +54,22 @@ const ICONS = {
 
 const PALETTES = {
   dark: {
-    panel: "#181334",
-    edge: "#BDAEFF",
-    edgeDim: "#4A3E8E",
-    tabText: "#181334",
-    label: "#B79BFF",
+    panel: "#0E1A1B",
+    edge: "#8FE3D6",
+    edgeDim: "#2E5A56",
+    tabText: "#0E1A1B",
+    label: "#8FE3D6",
     value: "#F6EADF",
-    muted: "#9A8DC4",
+    muted: "#9DB7B2",
     red: "#FF5468",
     class: "#D6FF3C",
-    frameTop: "#2B1F5C",
-    frameBottom: "#0D0A1F",
-    glow: "#B79BFF",
-    glowOpacity: 0.32,
-    track: "#0C0A10",
-    chipDim: "#2A2350",
-    chipDimText: "#8678BC",
+    frameTop: "#16302F",
+    frameBottom: "#070E0E",
+    glow: "#8FE3D6",
+    glowOpacity: 0.28,
+    track: "#0A0F0F",
+    chipDim: "#1E2D2C",
+    chipDimText: "#6E9A94",
     star: "#F6EADF",
   },
   light: {
@@ -118,7 +118,20 @@ function inkPortrait(x, y, cell, theme) {
     .join("");
 }
 
-export function rpgSvg({ data, theme, kit }) {
+const DARK_ACCENTS = {
+  lamp: ["#8FE3D6", "#FFB03A", "#D6FF3C"],
+  power: [
+    ["#1F5652", "#F6EADF"],
+    ["#FFB03A", "#1A1208"],
+    ["#152423", "#F6EADF"],
+    ["#D6FF3C", "#16180C"],
+    ["#2A231C", "#FFB03A"],
+    ["#2A6660", "#F6EADF"],
+  ],
+};
+
+export function rpgSvg({ data, theme: base, kit }) {
+  const theme = base.id === "dark" ? { ...base, ...DARK_ACCENTS } : base;
   const { PROFILE, cardOpen, cardClose, powerline, esc, FONT_ATTR, group, langAlias } = kit;
   const P = PALETTES[theme.id];
   const [barXp, barSp, barHp] = [theme.lamp[0], theme.lamp[1], theme.lamp[2]];
