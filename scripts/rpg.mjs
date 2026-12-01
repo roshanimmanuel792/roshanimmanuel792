@@ -54,22 +54,22 @@ const ICONS = {
 
 const PALETTES = {
   dark: {
-    panel: "#0E1A1B",
-    edge: "#8FE3D6",
-    edgeDim: "#2E5A56",
-    tabText: "#0E1A1B",
-    label: "#8FE3D6",
+    panel: "#17120D",
+    edge: "#F2C16B",
+    edgeDim: "#5A4522",
+    tabText: "#17120D",
+    label: "#F2C16B",
     value: "#F6EADF",
-    muted: "#9DB7B2",
+    muted: "#B9A58A",
     red: "#FF5468",
-    class: "#D6FF3C",
-    frameTop: "#16302F",
-    frameBottom: "#070E0E",
-    glow: "#8FE3D6",
-    glowOpacity: 0.28,
-    track: "#0A0F0F",
-    chipDim: "#1E2D2C",
-    chipDimText: "#6E9A94",
+    class: "#7FB8FF",
+    frameTop: "#2E2316",
+    frameBottom: "#0C0907",
+    glow: "#F2C16B",
+    glowOpacity: 0.26,
+    track: "#0C0A08",
+    chipDim: "#2A211A",
+    chipDimText: "#8F7C66",
     star: "#F6EADF",
   },
   light: {
@@ -119,14 +119,14 @@ function inkPortrait(x, y, cell, theme) {
 }
 
 const DARK_ACCENTS = {
-  lamp: ["#8FE3D6", "#FFB03A", "#D6FF3C"],
+  lamp: ["#F2C16B", "#FF8A4C", "#7FB8FF"],
   power: [
-    ["#1F5652", "#F6EADF"],
-    ["#FFB03A", "#1A1208"],
-    ["#152423", "#F6EADF"],
-    ["#D6FF3C", "#16180C"],
-    ["#2A231C", "#FFB03A"],
-    ["#2A6660", "#F6EADF"],
+    ["#B8862E", "#17120D"],
+    ["#FF8A4C", "#1A0F08"],
+    ["#2A211A", "#F6EADF"],
+    ["#7FB8FF", "#0C1424"],
+    ["#8A4A2A", "#F6EADF"],
+    ["#4A3A22", "#F2C16B"],
   ],
 };
 
