@@ -199,8 +199,8 @@ export function rpgSvg({ data, theme: base, kit }) {
     theme,
     uid,
     title: "character.sheet",
-    desc: `${PROFILE.name}'s developer RPG character sheet. Level ${level} creative web developer. Stats are drawn from GitHub: ${data.commits} commits, ${data.repos} repos, ${data.streakBest} day best streak.`,
-    aside: `${PROFILE.login}  ·  class: web / game / ai`,
+    desc: `${PROFILE.name}'s developer RPG character sheet. Level ${level} Creative and Adaptive Developer. Stats are drawn from GitHub: ${data.commits} commits, ${data.repos} repos, ${data.streakBest} day best streak.`,
+    aside: `${PROFILE.login}  ·  class: agents / game / ai`,
     spin: false,
     extraCss: css,
     extraDefs: defs,
@@ -294,7 +294,7 @@ export function rpgSvg({ data, theme: base, kit }) {
   const hx = ox - 6;
   const hy = fy + fh - 66;
   body += panel(hx, hy, 296, 58);
-  body += text(hx + 16, hy + 25, "WEB", { fs: 12, fill: P.label, weight: "bold" });
+  body += text(hx + 16, hy + 25, "SITE", { fs: 12, fill: P.label, weight: "bold" });
   body += text(hx + 58, hy + 25, PROFILE.portfolioLabel, { fs: 12.5 });
   body += text(hx + 16, hy + 44, "MAIL", { fs: 12, fill: P.label, weight: "bold" });
   body += text(hx + 58, hy + 44, PROFILE.email, { fs: 12.5 });
@@ -328,7 +328,7 @@ export function rpgSvg({ data, theme: base, kit }) {
   const cx = rx + sw + 10;
   const cw = rw - sw - 10;
   body += panel(cx, oy, cw, 62, "CLASS");
-  body += text(cx + cw / 2, oy + 40, "WEB · GAME · AI", { fs: 20, fill: P.class, anchor: "middle", weight: "bold" });
+  body += text(cx + cw / 2, oy + 40, "AGENTS · GAME · AI", { fs: 20, fill: P.class, anchor: "middle", weight: "bold" });
 
   const my = oy + 72;
   const mh = sh - 72;
@@ -389,13 +389,12 @@ export function rpgSvg({ data, theme: base, kit }) {
   const gY = oy + 408;
   body += panel(rx, gY, rw, 128, "GEAR");
   const top = data.languages[0];
-  const second = data.languages[1];
   const pct = (l) => (l ? `${Math.round((100 * l.bytes) / totalBytes)}% of code` : "");
   const gear = [
     ["Weapon", "Agentic Systems", "Lv.MAX"],
     ["Off-hand", "GitHub Actions", "auto-run"],
     ["Armor", `${top ? top.name : "Vanilla"} Plate`, pct(top)],
-    ["Boots", second ? `${second.name} Sprinters` : "Boots of Vercel", pct(second)],
+    ["Mastering", "Rust · Agentic Systems", ""],
   ];
   gear.forEach(([k, v, cap], i) => {
     const y = gY + 38 + i * 24;
