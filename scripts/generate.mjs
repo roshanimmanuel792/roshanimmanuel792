@@ -29,8 +29,11 @@ const USER = process.env.GITHUB_USER || "roshanimmanuel792";
 const PROFILE = {
   name: "Roshan Immanuel",
   login: USER,
-  craft: "creative web developer",
-  builds: ["interactive web experiences", "games & AI projects"],
+  craft: "Creative and Adaptive Developer",
+  builds: [
+    "Agentic Systems, Agent Harness,",
+    "Interactive Web Experiences & AI projects",
+  ],
   location: "India",
   portfolio: "https://roshanimmanuel.vercel.app",
   portfolioLabel: "roshanimmanuel.vercel.app",
@@ -521,7 +524,7 @@ function whoamiSvg(data, theme) {
   kv("builds", PROFILE.builds[0]);
   kv("", PROFILE.builds[1]);
   kv("base", PROFILE.location);
-  kv("web", PROFILE.portfolioLabel);
+  kv("site", PROFILE.portfolioLabel);
   kv("in", PROFILE.linkedinLabel);
   kv("mail", PROFILE.email);
   push([{ text: " ", fill: ink }]);
@@ -564,7 +567,7 @@ function whoamiSvg(data, theme) {
     theme,
     uid,
     title: "whoami",
-    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Pixel portrait of his face, no backdrop. Interactive web experiences, games and AI projects.`,
+    desc: `${PROFILE.name}, ${PROFILE.craft} in ${PROFILE.location}. Pixel portrait of his face, no backdrop. Agentic systems, agent harness, interactive web experiences and AI projects.`,
     aside: `${PROFILE.login}@india`,
     spin: false,
   });
@@ -748,7 +751,7 @@ function readme(names) {
   return `<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/${names["whoami-dark"]}" />
-    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative web developer in India." src="assets/${names["whoami-light"]}" width="100%" />
+    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative and Adaptive Developer in India." src="assets/${names["whoami-light"]}" width="100%" />
   </picture>
 </p>
 
