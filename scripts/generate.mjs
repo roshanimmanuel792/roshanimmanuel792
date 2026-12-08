@@ -764,6 +764,13 @@ function readme(names) {
 </p>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/${names["rpg-dark"]}" />
+    <img alt="Developer RPG character sheet for Roshan Immanuel. Stats, gear and skills drawn from GitHub activity." src="assets/${names["rpg-light"]}" width="100%" />
+  </picture>
+</p>
+
+<p align="center">
   <a href="${PROFILE.portfolio}"><strong>Portfolio</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="${PROFILE.linkedin}"><strong>LinkedIn</strong></a>
