@@ -749,13 +749,6 @@ function terminalSvg(data, theme, frames) {
 
 function readme(names) {
   return `<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/${names["whoami-dark"]}" />
-    <img alt="CRT whoami card for Roshan Immanuel, with a pixel portrait of his face on a transparent background. Creative and Adaptive Developer in India." src="assets/${names["whoami-light"]}" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
   <em>"${PROFILE.quote}" — ${PROFILE.quoteBy}</em>
 </p>
 
@@ -971,10 +964,8 @@ async function main() {
   const frames = projectFrames(data.levels.length ? data.levels : [1]);
   const svgs = {};
   for (const theme of [THEMES.dark, THEMES.light]) {
-    const who = whoamiSvg(data, theme);
     const term = terminalSvg(data, theme, frames);
-    console.log(`${theme.id} whoami ${who.w}x${who.h} cols ${who.longest}  terminal ${term.w}x${term.h}`);
-    svgs[`whoami-${theme.id}`] = who.svg;
+    console.log(`${theme.id} terminal ${term.w}x${term.h}`);
     svgs[`terminal-${theme.id}`] = term.svg;
     const rpg = rpgSvg({
       data,
