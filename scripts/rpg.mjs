@@ -292,12 +292,10 @@ export function rpgSvg({ data, theme: base, kit }) {
       : `<g class="bob">${inkPortrait(ox + (leftW - PORTRAIT.w * cellPx) / 2, fy + 12, cellPx, theme)}</g>`;
 
   const hx = ox - 6;
-  const hy = fy + fh - 66;
-  body += panel(hx, hy, 296, 58);
-  body += text(hx + 16, hy + 25, "SITE", { fs: 12, fill: P.label, weight: "bold" });
-  body += text(hx + 58, hy + 25, PROFILE.portfolioLabel, { fs: 12.5 });
-  body += text(hx + 16, hy + 44, "MAIL", { fs: 12, fill: P.label, weight: "bold" });
-  body += text(hx + 58, hy + 44, PROFILE.email, { fs: 12.5 });
+  const hy = fy + fh - 48;
+  body += panel(hx, hy, 296, 40);
+  body += text(hx + 16, hy + 25, "MAIL", { fs: 12, fill: P.label, weight: "bold" });
+  body += text(hx + 58, hy + 25, PROFILE.email, { fs: 12.5 });
 
   const sw = 330;
   const sh = 300;
