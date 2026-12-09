@@ -17,8 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://roshanimmanuel.vercel.app"><strong>Portfolio</strong></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+
   <a href="https://www.linkedin.com/in/roshan-immanuel-e-1b1aa4353"><strong>LinkedIn</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="mailto:roshanimmanuel10@gmail.com"><strong>Email</strong></a>
